@@ -29,9 +29,9 @@ namespace Vendinha.Dados.Serviços
             var valido = Validator.TryValidateObject(cliente, contexto, erros, true);
             
             
-            if (cliente.DataNascimento == default(DateTime) || cliente.DataNascimento > DateTime.Today)
+            if (cliente.Idade < 18 || cliente.Idade > 120)
             {
-                erros.Add(new ValidationResult("A data de nascimento é inválida."));
+                erros.Add(new ValidationResult("A idade do cliente deve estar entre 18 e 120 anos"));
                 
                 valido = false;
             }

@@ -19,6 +19,7 @@ namespace Vendinha.Negocio
 
 
         [EmailAddress(ErrorMessage = "O email não é válido.")]
+        [StringLength(254, ErrorMessage = "O email deve ter no máximo 254 caracteres")]
         public string? Email { get; set; }
         public int Id { get; set; }
 
