@@ -64,7 +64,9 @@ namespace Vendinha.Desktop.Telinhas
             dgvClientes.Rows.Clear();
             foreach (var cliente in lista)
             {
-                dgvClientes.Rows.Add(cliente.Id, cliente.NomeCompleto, cliente.CPF, cliente.DataNascimento.ToString("dd/MM/yyyy"), cliente.Idade, cliente.Email);
+                dgvClientes.Rows.Add(cliente.Id, cliente.NomeCompleto, cliente.CPF, 
+                cliente.DataNascimento.ToString("dd/MM/yyyy"), cliente.Idade, cliente.Email, 
+                cliente.TotalDividaAberta.ToString("C2"));
             }
             dgvClientes.ClearSelection();
         }
