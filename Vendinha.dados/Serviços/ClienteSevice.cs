@@ -41,6 +41,11 @@ namespace Vendinha.Dados.Serviços
                 erros.Add(new ValidationResult("O CPF é inválido."));
                 valido = false;
             }
+            else if (repositorio.ExisteCpf(cliente.CPF, cliente.Id))
+            {
+                erros.Add(new ValidationResult("Já existe um cliente com esse CPF"));
+                valido = false;
+            }
 
             return valido;
         }
@@ -158,18 +163,10 @@ namespace Vendinha.Dados.Serviços
                 return false;
             }
 
-            try
-            {
-                if (repositorio.Atualizar(cliente)) { return true; }
+            if (repositorio.Atualizar(cliente)) { return true; }
 
-                erros.Add(new ValidationResult("Cliente não encontrado."));
-                return false;
-            }
-            catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.UniqueViolation)
-            {
-                erros.Add(new ValidationResult("Já existe um cliente com esse CPF."));
-                return false;
-            }
+            erros.Add(new ValidationResult("Cliente não encontrado."));
+            return false;
         }
 
         public bool Excluir(int clienteId, out List<ValidationResult> erros)
@@ -182,21 +179,19 @@ namespace Vendinha.Dados.Serviços
                 return false;
             }
 
-            try
+            if (repositorio.PossuiDividas(clienteId))
             {
-                if (repositorio.Excluir(clienteId)) { return true; }
+                erros.Add(new ValidationResult("Não é possível excluir este cliente pois ele possui dívidas registradas"));
+                return false;
+            }
 
-                erros.Add(new ValidationResult("Cliente não encontrado."));
-                return false;
-            }
-            catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.ForeignKeyViolation)
-            {
-                erros.Add(new ValidationResult("Não é possível excluir este cliente pois ele possui dívidas registradas."));
-                return false;
-            }
-        }
+            if (repositorio.Excluir(clienteId)) { return true; }
+
+            erros.Add(new ValidationResult("Cliente não encontrado."));
+            return false;
 
 
     }
 
+}
 }

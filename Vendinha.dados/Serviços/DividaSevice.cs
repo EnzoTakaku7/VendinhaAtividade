@@ -23,11 +23,22 @@ namespace Vendinha.Dados.Serviços
             this.repositorio = repositorio;
         }
 
-        public bool Validar(Divida divida, out List<ValidationResult> erros)
+                public bool Validar(Divida divida, out List<ValidationResult> erros)
         {
             erros = new List<ValidationResult>();
 
-            if (divida.ClienteId <= 0) { erros.Add(new ValidationResult("O cliente informado é inválido.")); }
+            if (divida.ClienteId <= 0)
+            {
+                erros.Add(new ValidationResult("O cliente informado é inválido."));
+            }
+            else if (!repositorio.ClienteExiste(divida.ClienteId))
+            {
+                erros.Add(new ValidationResult("O cliente informado não existe no banco."));
+            }
+            else if (repositorio.PossuiDividaAberta(divida.ClienteId))
+            {
+                erros.Add(new ValidationResult("Este cliente já possui uma dívida em aberto."));
+            }
 
             if (divida.Valor <= 0) { erros.Add(new ValidationResult("O valor da dívida deve ser maior que zero.")); }
 
@@ -40,24 +51,12 @@ namespace Vendinha.Dados.Serviços
 
         public bool Criar(Divida divida, out List<ValidationResult> erros)
         {
-            if (!Validar(divida, out erros)) { return false; }
-
-            try
-            {
-                repositorio.Cadastrar(divida);
-                return true;
+            if (!Validar(divida, out erros)) 
+            { 
+                return false; 
             }
-            catch (PostgresException ex) 
-            when ( ex.SqlState == PostgresErrorCodes.UniqueViolation &&
-                ex.ConstraintName == "ind_divida_aberta") { erros.Add(new ValidationResult("Este cliente já possui uma dívida em aberto."));
-
-                return false;
-            }
-            catch (PostgresException ex) when ( ex.SqlState == PostgresErrorCodes.ForeignKeyViolation) 
-            { erros.Add(new ValidationResult("O cliente informado não existe no banco."));
-
-                return false;
-            }
+            repositorio.Cadastrar(divida);
+            return true;
         }
 
         public List<Divida> ConsultarPorCliente(int clienteId)

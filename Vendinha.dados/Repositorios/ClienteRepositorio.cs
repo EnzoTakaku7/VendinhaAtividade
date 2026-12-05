@@ -151,6 +151,31 @@ namespace Vendinha.Dados.Repositorios
             return comando.ExecuteNonQuery() > 0;
         }
 
+        public bool ExisteCpf(string cpf, int idIgnorar)
+        {
+            using NpgsqlConnection conexao = _conexaoPostgres.ObterConexao();
+            conexao.Open();
+
+            string sql = @"SELECT COUNT(*) FROM cliente WHERE cpf = @cpf AND id <> @id";
+
+            using NpgsqlCommand comando = new NpgsqlCommand(sql, conexao);
+            comando.Parameters.AddWithValue("@cpf", cpf);
+            comando.Parameters.AddWithValue("@id", idIgnorar);
+
+            return Convert.ToInt32(comando.ExecuteScalar()) > 0;
+        }
+
+        public bool PossuiDividas(int clienteId)
+        {
+            using NpgsqlConnection conexao = _conexaoPostgres.ObterConexao();
+            conexao.Open();
+            string sql = @"SELECT COUNT(*) FROM divida WHERE cliente_id = @clienteId";
+            
+            using NpgsqlCommand comando = new NpgsqlCommand(sql, conexao);
+            comando.Parameters.AddWithValue("@clienteId", clienteId);
+
+            return Convert.ToInt32(comando.ExecuteScalar()) > 0;
+        }
 
     }
 }

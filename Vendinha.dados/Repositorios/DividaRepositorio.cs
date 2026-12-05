@@ -84,6 +84,29 @@ namespace Vendinha.Dados.Repositorios
             return linhasAlteradas > 0;
         }
 
+        public bool ClienteExiste(int clienteId)
+        {
+            using NpgsqlConnection conexao = _conexaoPostgres.ObterConexao();
+            conexao.Open();
+
+            string sql = @"SELECT COUNT(*) FROM cliente WHERE id = @clienteId;";
+            using NpgsqlCommand comando = new NpgsqlCommand(sql, conexao);
+            comando.Parameters.AddWithValue("@clienteId", clienteId);
+
+            return Convert.ToInt32(comando.ExecuteScalar()) > 0;
+        }
+
+        public bool PossuiDividaAberta(int clienteId)
+        {
+            using NpgsqlConnection conexao = _conexaoPostgres.ObterConexao();
+            conexao.Open();
+
+            string sql = @"SELECT COUNT(*) FROM divida WHERE cliente_id = @clienteId AND paga = FALSE;";
+            using NpgsqlCommand comando = new NpgsqlCommand(sql, conexao);
+            comando.Parameters.AddWithValue("@clienteId", clienteId);
+
+            return Convert.ToInt32(comando.ExecuteScalar()) > 0;
+        }
 
     }
 }
