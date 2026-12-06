@@ -1,19 +1,25 @@
-﻿using Npgsql;
-using Vendinha.Negocio;
+using System.Data;
+using Npgsql;
 using Vendinha.Dados.Conexao;
 
-namespace Vendinha.Dados.Repositorios
+namespace Vendinha.Dados
 {
-    public class ClienteRepositorio
+    public class ClienteDados
     {
         private readonly ConexaoPostgres _conexaoPostgres;
 
-        public ClienteRepositorio(ConexaoPostgres conexaoPostgres)
+        public ClienteDados(ConexaoPostgres conexaoPostgres)
         {
             _conexaoPostgres = conexaoPostgres;
         }
 
-        public void Cadastrar(Cliente cliente)
+        public void TestarConexao()
+        {
+            using NpgsqlConnection conexao = _conexaoPostgres.ObterConexao();
+            conexao.Open();
+        }
+
+        public void Cadastrar(string nome, string cpf, DateTime nascimento, string? email)
         {
             using NpgsqlConnection conexao = _conexaoPostgres.ObterConexao();
             conexao.Open();
@@ -27,50 +33,31 @@ namespace Vendinha.Dados.Repositorios
 
             using NpgsqlCommand comando = new NpgsqlCommand(sql, conexao);
 
-            comando.Parameters.AddWithValue("@nome", cliente.NomeCompleto);
-            comando.Parameters.AddWithValue("@cpf", cliente.CPF);
-            comando.Parameters.AddWithValue("@nascimento", cliente.DataNascimento);
-            comando.Parameters.AddWithValue("@email", (object?)cliente.Email ?? DBNull.Value);
+            comando.Parameters.AddWithValue("@nome", nome);
+            comando.Parameters.AddWithValue("@cpf", cpf);
+            comando.Parameters.AddWithValue("@nascimento", nascimento);
+            comando.Parameters.AddWithValue("@email", (object?)email ?? DBNull.Value);
 
-        comando.ExecuteNonQuery();
+            comando.ExecuteNonQuery();
         }
 
-        public List<Cliente> Consultar() {
-            
-            var resultado = new List<Cliente>();
-
+        public DataTable Consultar()
+        {
             using NpgsqlConnection conexao = _conexaoPostgres.ObterConexao();
             conexao.Open();
 
             string sql = @"SELECT id, nome_completo, cpf, data_nascimento, email FROM cliente ORDER BY nome_completo";
-            
+
             using NpgsqlCommand comando = new NpgsqlCommand(sql, conexao);
             using NpgsqlDataReader leitor = comando.ExecuteReader();
 
-            while (leitor.Read())
-            {
-                var cliente = new Cliente(
-                    leitor.GetString(1),
-                    leitor.GetString(2),
-                    leitor.GetDateTime(3)
-                );
-                cliente.Id = leitor.GetInt32(0);
-                
-                if (!leitor.IsDBNull(4))
-                {
-                    cliente.Email = leitor.GetString(4);
-                }
-                resultado.Add(cliente);
-            }
-
-            return resultado;    
+            DataTable tabela = new DataTable();
+            tabela.Load(leitor);
+            return tabela;
         }
 
-
-        public List<Cliente> ConsultarPaginado(string pesquisa, int pagina)
+        public DataTable ConsultarPaginado(string pesquisa, int pagina)
         {
-            var resultado = new List<Cliente>();
-
             if (pagina < 1) { pagina = 1; }
             int offset = (pagina - 1) * 10;
 
@@ -92,19 +79,11 @@ namespace Vendinha.Dados.Repositorios
             comando.Parameters.AddWithValue("@offset", offset);
             using NpgsqlDataReader leitor = comando.ExecuteReader();
 
-            while (leitor.Read())
-            {
-                var cliente = new Cliente(leitor.GetString(1), leitor.GetString(2), leitor.GetDateTime(3));
-                cliente.Id = leitor.GetInt32(0);
-
-                if (!leitor.IsDBNull(4)) { cliente.Email = leitor.GetString(4); }
-
-                cliente.TotalDividaAberta = leitor.GetDecimal(5);
-                resultado.Add(cliente);
-            }
-
-            return resultado;
+            DataTable tabela = new DataTable();
+            tabela.Load(leitor);
+            return tabela;
         }
+
         public int ContarClientes(string pesquisa)
         {
             using NpgsqlConnection conexao = _conexaoPostgres.ObterConexao();
@@ -113,14 +92,12 @@ namespace Vendinha.Dados.Repositorios
             string sql = @"SELECT COUNT(*) FROM cliente WHERE POSITION(LOWER(@pesquisa) IN LOWER(nome_completo)) > 0";
 
             using NpgsqlCommand comando = new NpgsqlCommand(sql, conexao);
-
             comando.Parameters.AddWithValue("@pesquisa", pesquisa ?? "");
-            
+
             return Convert.ToInt32(comando.ExecuteScalar());
         }
 
-
-        public bool Atualizar(Cliente cliente)
+        public bool Atualizar(int id, string nome, string cpf, DateTime nascimento, string? email)
         {
             using NpgsqlConnection conexao = _conexaoPostgres.ObterConexao();
             conexao.Open();
@@ -129,11 +106,11 @@ namespace Vendinha.Dados.Repositorios
 
             using NpgsqlCommand comando = new NpgsqlCommand(sql, conexao);
 
-            comando.Parameters.AddWithValue("@id", cliente.Id);
-            comando.Parameters.AddWithValue("@nome", cliente.NomeCompleto);
-            comando.Parameters.AddWithValue("@cpf", cliente.CPF);
-            comando.Parameters.AddWithValue("@nascimento", cliente.DataNascimento);
-            comando.Parameters.AddWithValue("@email", (object?)cliente.Email ?? DBNull.Value);
+            comando.Parameters.AddWithValue("@id", id);
+            comando.Parameters.AddWithValue("@nome", nome);
+            comando.Parameters.AddWithValue("@cpf", cpf);
+            comando.Parameters.AddWithValue("@nascimento", nascimento);
+            comando.Parameters.AddWithValue("@email", (object?)email ?? DBNull.Value);
 
             return comando.ExecuteNonQuery() > 0;
         }
@@ -169,13 +146,13 @@ namespace Vendinha.Dados.Repositorios
         {
             using NpgsqlConnection conexao = _conexaoPostgres.ObterConexao();
             conexao.Open();
+
             string sql = @"SELECT COUNT(*) FROM divida WHERE cliente_id = @clienteId";
-            
+
             using NpgsqlCommand comando = new NpgsqlCommand(sql, conexao);
             comando.Parameters.AddWithValue("@clienteId", clienteId);
 
             return Convert.ToInt32(comando.ExecuteScalar()) > 0;
         }
-
     }
 }

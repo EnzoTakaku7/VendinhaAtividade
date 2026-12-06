@@ -14,7 +14,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Vendinha.dados\Vendinha.Dados.csproj" />
+    <ProjectReference Include="..\Vendinha.Negocio\Vendinha.Negocio.csproj" />
   </ItemGroup>
 
 </Project>

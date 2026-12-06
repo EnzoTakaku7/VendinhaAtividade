@@ -7,7 +7,6 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using Vendinha.Dados.Serviços;
 using Vendinha.Negocio;
 
 
@@ -15,7 +14,7 @@ namespace Vendinha.Desktop.Telinhas
 {
     public partial class CadastroClientela : Form
     {
-        private readonly ClienteSevice? service;
+        private readonly ClienteNegocio? service;
 
         public CadastroClientela()
         {
@@ -23,7 +22,7 @@ namespace Vendinha.Desktop.Telinhas
             DTPNascimento.MaxDate = DateTime.Today;
         }
 
-        public CadastroClientela(ClienteSevice service) : this() { this.service = service; }
+        public CadastroClientela(ClienteNegocio service) : this() { this.service = service; }
 
         private void CadastroClientela_Load(object sender, EventArgs e)
         {

@@ -7,14 +7,13 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using Vendinha.Dados.Serviços;
 using Vendinha.Negocio;
 
 namespace Vendinha.Desktop.Telinhas
 {
     public partial class EditarClientela : Form
     {
-        private readonly ClienteSevice? service;
+        private readonly ClienteNegocio? service;
         private int clienteId;
 
         public EditarClientela()
@@ -22,7 +21,7 @@ namespace Vendinha.Desktop.Telinhas
             InitializeComponent();
         }
 
-        public EditarClientela(ClienteSevice service, Cliente cliente) : this()
+        public EditarClientela(ClienteNegocio service, Cliente cliente) : this()
         {
             this.service = service;
             this.clienteId = cliente.Id;

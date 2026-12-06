@@ -1,9 +1,5 @@
 using Microsoft.Extensions.Configuration;
-using Vendinha.Dados.Conexao;
-using Npgsql;
-using Vendinha.Dados.Repositorios;
 using Vendinha.Negocio;
-using Vendinha.Dados.Serviços;
 
 namespace Vendinha.Desktop
 {
@@ -21,44 +17,33 @@ namespace Vendinha.Desktop
             string? connectionString =
                 configuracao.GetConnectionString("Vendinha");
 
-            if(string.IsNullOrWhiteSpace(connectionString))
+            if (string.IsNullOrWhiteSpace(connectionString))
             {
                 MessageBox.Show("String de conexao nao encontrada");
                 return;
-                    
             }
-            
-            ClienteSevice service;
-            DividaSevice dividasevice;
+
+            ClienteNegocio clienteNegocio;
+            DividaNegocio dividaNegocio;
             try
             {
-                var conexao = new ConexaoPostgres(connectionString);
-                using (var teste = conexao.ObterConexao())
-                {
-                    teste.Open();
-                }
-                var repositorio = new ClienteRepositorio(conexao);
-                service = new ClienteSevice(repositorio);
+                clienteNegocio = new ClienteNegocio(connectionString);
+                clienteNegocio.TestarConexao();
 
-                var dividaRepositorio = new DividaRepositorio(conexao);
-                dividasevice = new DividaSevice(dividaRepositorio);
+                dividaNegocio = new DividaNegocio(connectionString);
             }
-
             catch (Exception ex)
             {
                 MessageBox.Show(
                    $"Nao foi possivel conectar ao banco:\n{ex.Message}",
                    "Erro de conexao",
                    MessageBoxButtons.OK,
-                   MessageBoxIcon.Error); 
+                   MessageBoxIcon.Error);
 
                 return;
             }
-            
 
-           
-
-            Application.Run(new Form1(service, dividasevice));
+            Application.Run(new Form1(clienteNegocio, dividaNegocio));
         }
     }
 }

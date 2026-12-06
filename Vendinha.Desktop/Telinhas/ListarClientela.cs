@@ -8,13 +8,12 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using Vendinha.Negocio;
-using Vendinha.Dados.Serviços;
 
 namespace Vendinha.Desktop.Telinhas
 {
     public partial class ListarClientela : Form
     {
-        private readonly ClienteSevice? sevice;
+        private readonly ClienteNegocio? sevice;
         private int paginaAtual = 1;
         private const int quantidadePorPagina = 10;
 
@@ -70,7 +69,7 @@ namespace Vendinha.Desktop.Telinhas
             }
             dgvClientes.ClearSelection();
         }
-        public ListarClientela(ClienteSevice sevice) : this()
+        public ListarClientela(ClienteNegocio sevice) : this()
         {
             this.sevice = sevice;
             CarregarDados();

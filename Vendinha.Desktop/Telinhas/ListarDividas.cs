@@ -7,23 +7,22 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using Vendinha.Dados.Serviços;
 using Vendinha.Negocio;
 
 namespace Vendinha.Desktop.Telinhas
 {
     public partial class ListarDividas : Form
     {
-        private readonly ClienteSevice? clienteSevice;
-        private readonly DividaSevice? dividaService;
+        private readonly ClienteNegocio? clienteSevice;
+        private readonly DividaNegocio? dividaService;
 
         public ListarDividas()
         {
             InitializeComponent();
         }
         public ListarDividas(
-           ClienteSevice clienteSevice,
-           DividaSevice dividaService) : this()
+           ClienteNegocio clienteSevice,
+           DividaNegocio dividaService) : this()
         {
             this.clienteSevice = clienteSevice;
             this.dividaService = dividaService;

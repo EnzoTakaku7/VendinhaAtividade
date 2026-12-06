@@ -1,23 +1,22 @@
-﻿using System;
-using Npgsql;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Vendinha.Dados.Repositorios;
-using Vendinha.Negocio;
+using System.Data;
+using Vendinha.Dados;
+using Vendinha.Dados.Conexao;
 
-
-namespace Vendinha.Dados.Serviços
+namespace Vendinha.Negocio
 {
-    public class ClienteSevice
+    public class ClienteNegocio
     {
-        private ClienteRepositorio repositorio;
+        private readonly ClienteDados dados;
 
-        public ClienteSevice(ClienteRepositorio repositorio)
+        public ClienteNegocio(string connectionString)
         {
-            this.repositorio = repositorio;
+            dados = new ClienteDados(new ConexaoPostgres(connectionString));
+        }
+
+        public void TestarConexao()
+        {
+            dados.TestarConexao();
         }
 
         public bool Validar(Cliente cliente, out List<ValidationResult> erros)
@@ -27,23 +26,21 @@ namespace Vendinha.Dados.Serviços
             erros = new List<ValidationResult>();
 
             var valido = Validator.TryValidateObject(cliente, contexto, erros, true);
-            
-            
+
             if (cliente.Idade < 18 || cliente.Idade > 120)
             {
-                erros.Add(new ValidationResult("A idade do cliente deve estar entre 18 e 120 anos"));
-                
+                erros.Add(new ValidationResult("A idade do cliente deve estar entre 18 e 120 anos."));
                 valido = false;
             }
-            
+
             if (!CPFValidado(cliente.CPF))
             {
                 erros.Add(new ValidationResult("O CPF é inválido."));
                 valido = false;
             }
-            else if (repositorio.ExisteCpf(cliente.CPF, cliente.Id))
+            else if (dados.ExisteCpf(cliente.CPF, cliente.Id))
             {
-                erros.Add(new ValidationResult("Já existe um cliente com esse CPF"));
+                erros.Add(new ValidationResult("Já existe um cliente com esse CPF."));
                 valido = false;
             }
 
@@ -75,14 +72,14 @@ namespace Vendinha.Dados.Serviços
                 }
             }
             if (Igual) { return false; }
-            
+
             int soma = 0;
             for (int i = 0; i < 9; i++)
             {
                 soma += (cpf[i] - '0') * (10 - i);
             }
             int resto = soma % 11;
-            
+
             int digito1 = 0;
             if (resto >= 2)
             {
@@ -100,7 +97,7 @@ namespace Vendinha.Dados.Serviços
                 soma += (cpf[i] - '0') * (11 - i);
             }
             resto = soma % 11;
-            
+
             int digito2 = 0;
             if (resto >= 2)
             {
@@ -108,50 +105,66 @@ namespace Vendinha.Dados.Serviços
             }
 
             return digito2 == (cpf[10] - '0');
-
         }
 
         public bool Criar(Cliente cliente, out List<ValidationResult> erros)
         {
-            if (!Validar(cliente, out erros))
-            {
-                return false;
-            }
-            
-            repositorio.Cadastrar(cliente);
+            if (!Validar(cliente, out erros)) { return false; }
+
+            dados.Cadastrar(cliente.NomeCompleto, cliente.CPF, cliente.DataNascimento, cliente.Email);
             return true;
         }
 
         public List<Cliente> Consultar()
         {
-            return repositorio.Consultar();
-        }
+            DataTable tabela = dados.Consultar();
+            var clientes = new List<Cliente>();
 
-        public List<Cliente> Consultar(string pesquisa)
-        {
-            var clientes = Consultar();
-            var resultado = new List<Cliente>();
-
-            foreach (var cliente in clientes)
+            foreach (DataRow linha in tabela.Rows)
             {
-                if (cliente.NomeCompleto.Contains(pesquisa, StringComparison.OrdinalIgnoreCase))
-                {
-                    resultado.Add(cliente);
-                }
+                clientes.Add(ConverterCliente(linha));
             }
-            return resultado;
+
+            return clientes;
         }
 
         public List<Cliente> ConsultarPaginando(string pesquisa, int pagina)
         {
-            return repositorio.ConsultarPaginado(pesquisa, pagina);
+            DataTable tabela = dados.ConsultarPaginado(pesquisa, pagina);
+            var clientes = new List<Cliente>();
+
+            foreach (DataRow linha in tabela.Rows)
+            {
+                var cliente = ConverterCliente(linha);
+                cliente.TotalDividaAberta = (decimal)linha["total_divida_aberta"];
+                clientes.Add(cliente);
+            }
+
+            return clientes;
+        }
+
+        private Cliente ConverterCliente(DataRow linha)
+        {
+            var cliente = new Cliente(
+                (string)linha["nome_completo"],
+                (string)linha["cpf"],
+                                ((DateOnly)linha["data_nascimento"]).ToDateTime(TimeOnly.MinValue)
+            );
+
+            cliente.Id = (int)linha["id"];
+
+            if (linha["email"] != DBNull.Value)
+            {
+                cliente.Email = (string)linha["email"];
+            }
+
+            return cliente;
         }
 
         public int ContarClientes(string pesquisa)
         {
-            return repositorio.ContarClientes(pesquisa);
+            return dados.ContarClientes(pesquisa);
         }
-
 
         public bool Atualizar(Cliente cliente, out List<ValidationResult> erros)
         {
@@ -163,7 +176,7 @@ namespace Vendinha.Dados.Serviços
                 return false;
             }
 
-            if (repositorio.Atualizar(cliente)) { return true; }
+            if (dados.Atualizar(cliente.Id, cliente.NomeCompleto, cliente.CPF, cliente.DataNascimento, cliente.Email)) { return true; }
 
             erros.Add(new ValidationResult("Cliente não encontrado."));
             return false;
@@ -179,19 +192,16 @@ namespace Vendinha.Dados.Serviços
                 return false;
             }
 
-            if (repositorio.PossuiDividas(clienteId))
+            if (dados.PossuiDividas(clienteId))
             {
-                erros.Add(new ValidationResult("Não é possível excluir este cliente pois ele possui dívidas registradas"));
+                erros.Add(new ValidationResult("Não é possível excluir este cliente pois ele possui dívidas registradas."));
                 return false;
             }
 
-            if (repositorio.Excluir(clienteId)) { return true; }
+            if (dados.Excluir(clienteId)) { return true; }
 
             erros.Add(new ValidationResult("Cliente não encontrado."));
             return false;
-
-
+        }
     }
-
-}
 }
