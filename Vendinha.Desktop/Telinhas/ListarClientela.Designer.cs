@@ -52,7 +52,8 @@
             dgvClientes.AllowUserToAddRows = false;
             dgvClientes.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvClientes.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvClientes.Columns.AddRange(new DataGridViewColumn[] { colId, colNome, ColCPF, ColNascimento, ColIdade, colEmail, colDivida });            dgvClientes.Location = new Point(76, 76);
+            dgvClientes.Columns.AddRange(new DataGridViewColumn[] { colId, colNome, ColCPF, ColNascimento, ColIdade, colEmail, colDivida });            
+            dgvClientes.Location = new Point(76, 76);
             dgvClientes.MultiSelect = false;
             dgvClientes.Name = "dgvClientes";
             dgvClientes.SelectionMode = DataGridViewSelectionMode.FullRowSelect;

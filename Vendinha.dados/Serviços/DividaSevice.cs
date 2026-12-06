@@ -23,7 +23,7 @@ namespace Vendinha.Dados.Serviços
             this.repositorio = repositorio;
         }
 
-                public bool Validar(Divida divida, out List<ValidationResult> erros)
+            public bool Validar(Divida divida, out List<ValidationResult> erros)
         {
             erros = new List<ValidationResult>();
 
