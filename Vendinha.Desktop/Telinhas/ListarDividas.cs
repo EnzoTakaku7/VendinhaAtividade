@@ -13,30 +13,30 @@ namespace Vendinha.Desktop.Telinhas
 {
     public partial class ListarDividas : Form
     {
-        private readonly ClienteNegocio? clienteSevice;
-        private readonly DividaNegocio? dividaService;
+        private readonly ClienteNegocio? clienteNegocio;
+        private readonly DividaNegocio? dividaNegocio;
 
         public ListarDividas()
         {
             InitializeComponent();
         }
         public ListarDividas(
-           ClienteNegocio clienteSevice,
-           DividaNegocio dividaService) : this()
+           ClienteNegocio clienteNegocio,
+           DividaNegocio dividaNegocio) : this()
         {
-            this.clienteSevice = clienteSevice;
-            this.dividaService = dividaService;
+            this.clienteNegocio = clienteNegocio;
+            this.dividaNegocio = dividaNegocio;
 
             CarregarClientes();
         }
 
         private void CarregarClientes()
         {
-            if (clienteSevice == null) { return; }
+            if (clienteNegocio == null) { return; }
 
             try
             {
-                var clientes = clienteSevice.Consultar();
+                var clientes = clienteNegocio.Consultar();
 
                 cmbClientes.DisplayMember = "NomeCompleto";
                 cmbClientes.ValueMember = "Id";
@@ -58,7 +58,7 @@ namespace Vendinha.Desktop.Telinhas
 
         private void btnConsultar_Click(object sender, EventArgs e)
         {
-            if (dividaService == null) { return; }
+            if (dividaNegocio == null) { return; }
 
             if (cmbClientes.SelectedItem is not Cliente cliente)
             {
@@ -69,7 +69,7 @@ namespace Vendinha.Desktop.Telinhas
             try
             {
                 var dividas =
-                    dividaService.ConsultarPorCliente(cliente.Id);
+                    dividaNegocio.ConsultarPorCliente(cliente.Id);
 
                 dgvDividas.Rows.Clear();
 
@@ -102,7 +102,7 @@ namespace Vendinha.Desktop.Telinhas
 
         private void btnMarcarPaga_Click(object sender, EventArgs e)
         {
-            if (dividaService == null) { return; }
+            if (dividaNegocio == null) { return; }
 
             if (cmbClientes.SelectedItem is not Cliente cliente)
             {
@@ -142,7 +142,7 @@ namespace Vendinha.Desktop.Telinhas
 
             try
             {
-                bool resultado = dividaService.MarcarComoPaga(dividaId, cliente.Id);
+                bool resultado = dividaNegocio.MarcarComoPaga(dividaId, cliente.Id);
 
                 if (resultado)
                 {

@@ -13,7 +13,7 @@ namespace Vendinha.Desktop.Telinhas
 {
     public partial class ListarClientela : Form
     {
-        private readonly ClienteNegocio? sevice;
+        private readonly ClienteNegocio? clienteNegocio;
         private int paginaAtual = 1;
         private const int quantidadePorPagina = 10;
 
@@ -25,12 +25,12 @@ namespace Vendinha.Desktop.Telinhas
 
         private void CarregarDados()
         {
-            if (sevice == null) { return; }
+            if (clienteNegocio == null) { return; }
 
             try
             {
                 string pesquisa = txtPesquisa.Text.Trim();
-                int totalClientes = sevice.ContarClientes(pesquisa);
+                int totalClientes = clienteNegocio.ContarClientes(pesquisa);
                 int totalPaginas = (totalClientes + quantidadePorPagina - 1) / quantidadePorPagina;
 
                 if (totalPaginas == 0)
@@ -43,7 +43,7 @@ namespace Vendinha.Desktop.Telinhas
                     paginaAtual = totalPaginas;
                 }
 
-                var clientes = sevice.ConsultarPaginando(pesquisa, paginaAtual);
+                var clientes = clienteNegocio.ConsultarPaginando(pesquisa, paginaAtual);
 
                 CarregarDadosTabela(clientes);
                 lblPagina.Text = "Página " + paginaAtual + " de " + totalPaginas;
@@ -69,9 +69,9 @@ namespace Vendinha.Desktop.Telinhas
             }
             dgvClientes.ClearSelection();
         }
-        public ListarClientela(ClienteNegocio sevice) : this()
+        public ListarClientela(ClienteNegocio clienteNegocio) : this()
         {
-            this.sevice = sevice;
+            this.clienteNegocio = clienteNegocio;
             CarregarDados();
         }
 
@@ -107,7 +107,7 @@ namespace Vendinha.Desktop.Telinhas
 
         private void btnEditarCliente_Click(object sender, EventArgs e)
         {
-            if (sevice == null) { return; }
+            if (clienteNegocio == null) { return; }
 
             if (dgvClientes.SelectedRows.Count == 0)
             {
@@ -119,7 +119,7 @@ namespace Vendinha.Desktop.Telinhas
             {
                 int clienteId = Convert.ToInt32(dgvClientes.SelectedRows[0].Cells["colId"].Value);
 
-                var clientes = sevice.Consultar();
+                var clientes = clienteNegocio.Consultar();
                 var cliente = clientes.Find(c => c.Id == clienteId);
 
                 if (cliente == null)
@@ -128,7 +128,7 @@ namespace Vendinha.Desktop.Telinhas
                     return;
                 }
 
-                var tela = new EditarClientela(sevice, cliente);
+                var tela = new EditarClientela(clienteNegocio, cliente);
 
                 if (tela.ShowDialog(this) == DialogResult.OK) { CarregarDados(); }
             }
@@ -141,7 +141,7 @@ namespace Vendinha.Desktop.Telinhas
 
         private void btnExcluirCliente_Click(object sender, EventArgs e)
         {
-            if (sevice == null) { return; }
+            if (clienteNegocio == null) { return; }
 
             if (dgvClientes.SelectedRows.Count == 0)
             {
@@ -156,7 +156,7 @@ namespace Vendinha.Desktop.Telinhas
 
             try
             {
-                if (sevice.Excluir(clienteId, out var erros))
+                if (clienteNegocio.Excluir(clienteId, out var erros))
                 {
                     MessageBox.Show("Cliente excluído com sucesso!");
                     CarregarDados();

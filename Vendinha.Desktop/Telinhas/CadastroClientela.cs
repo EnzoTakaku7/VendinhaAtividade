@@ -14,7 +14,7 @@ namespace Vendinha.Desktop.Telinhas
 {
     public partial class CadastroClientela : Form
     {
-        private readonly ClienteNegocio? service;
+        private readonly ClienteNegocio? clienteNegocio;
 
         public CadastroClientela()
         {
@@ -22,7 +22,7 @@ namespace Vendinha.Desktop.Telinhas
             DTPNascimento.MaxDate = DateTime.Today;
         }
 
-        public CadastroClientela(ClienteNegocio service) : this() { this.service = service; }
+        public CadastroClientela(ClienteNegocio clienteNegocio) : this() { this.clienteNegocio = clienteNegocio; }
 
         private void CadastroClientela_Load(object sender, EventArgs e)
         {
@@ -46,7 +46,7 @@ namespace Vendinha.Desktop.Telinhas
 
         private void btnCadastrar_Click(object sender, EventArgs e)
         {
-            if (service == null) { MessageBox.Show("Serviço não inicializado."); return; }
+            if (clienteNegocio == null) { MessageBox.Show("Serviço não inicializado."); return; }
 
             var cliente = new Cliente
                 (
@@ -62,7 +62,7 @@ namespace Vendinha.Desktop.Telinhas
             
             try
             {
-                var sucesso = service.Criar(cliente, out var erros);
+                var sucesso = clienteNegocio.Criar(cliente, out var erros);
                 
                 if (sucesso) { MessageBox.Show("Cliente cadastrado com sucesso"); this.Close(); }
 

@@ -13,28 +13,28 @@ namespace Vendinha.Desktop.Telinhas
 {
     public partial class CadastroDivida : Form
     {
-        private readonly ClienteNegocio? clienteSevice;
-        private readonly DividaNegocio? dividaService;
+        private readonly ClienteNegocio? clienteNegocio;
+        private readonly DividaNegocio? dividaNegocio;
 
         public CadastroDivida()
         {
             InitializeComponent();
         }
 
-        public CadastroDivida(ClienteNegocio clienteSevice, DividaNegocio dividaSevice) : this()
+        public CadastroDivida(ClienteNegocio clienteNegocio, DividaNegocio dividaNegocio) : this()
         {
-            this.clienteSevice = clienteSevice;
-            this.dividaService = dividaSevice;
+            this.clienteNegocio = clienteNegocio;
+            this.dividaNegocio = dividaNegocio;
 
             CarregarClientes();
         }
 
         public void CarregarClientes()
         {
-            if (clienteSevice == null) { return; }
+            if (clienteNegocio == null) { return; }
             try
             {
-                var clientes = clienteSevice.Consultar();
+                var clientes = clienteNegocio.Consultar();
                 cmbClientes.DataSource = clientes;
                 cmbClientes.DisplayMember = "NomeCompleto";
                 cmbClientes.ValueMember = "Id";
@@ -53,7 +53,7 @@ namespace Vendinha.Desktop.Telinhas
 
         private void btnCadastrar_Click(object sender, EventArgs e)
         {
-            if (dividaService == null) { return; }
+            if (dividaNegocio == null) { return; }
 
             if (cmbClientes.SelectedItem is not Cliente cliente) { MessageBox.Show("Selecione um cliente."); return; }
 
@@ -67,7 +67,7 @@ namespace Vendinha.Desktop.Telinhas
 
             try
             {
-                if (dividaService.Criar(divida, out var erros))
+                if (dividaNegocio.Criar(divida, out var erros))
                 {
                     MessageBox.Show("Dívida cadastrada com sucesso.");
                     txtValor.Clear();

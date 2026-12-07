@@ -6,12 +6,12 @@ namespace Vendinha.Negocio
     {
 
         [Required(ErrorMessage = "O nome completo é obrigatório.")]
-        [StringLength(150)]
+        [StringLength(150, ErrorMessage = "O nome deve ter no máximo 150 caracteres.")]
         public string NomeCompleto { get; set; }
 
         [Required(ErrorMessage = "O CPF é obrigatório.")]
-        [StringLength(11, MinimumLength = 11)]
-        [RegularExpression(@"^[0-9]{11}$")]
+        [StringLength(11, MinimumLength = 11, ErrorMessage = "O CPF deve ter 11 dígitos.")]
+        [RegularExpression(@"^[0-9]{11}$", ErrorMessage = "O CPF deve conter apenas números.")]
         public string CPF { get; set; }
 
 

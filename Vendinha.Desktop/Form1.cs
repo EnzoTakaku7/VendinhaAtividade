@@ -6,22 +6,22 @@ namespace Vendinha.Desktop
 {
     public partial class Form1 : Form
     {
-        private readonly ClienteNegocio? service;
-        private readonly DividaNegocio? dividaService;
+        private readonly ClienteNegocio? clienteNegocio;
+        private readonly DividaNegocio? dividaNegocio;
 
         public Form1()
         {
             InitializeComponent();
         }
 
-        public Form1(ClienteNegocio service) : this() { this.service = service; }
-        public Form1(ClienteNegocio service, DividaNegocio dividaService) : this(service) { this.dividaService = dividaService; }
+        public Form1(ClienteNegocio clienteNegocio) : this() { this.clienteNegocio = clienteNegocio; }
+        public Form1(ClienteNegocio clienteNegocio, DividaNegocio dividaNegocio) : this(clienteNegocio) { this.dividaNegocio = dividaNegocio; }
 
         public void btnCadastro_Click(object sender, EventArgs e)
         {
-            if (service == null) { MessageBox.Show("Serviço de cliente não disponível."); return; }
+            if (clienteNegocio == null) { MessageBox.Show("Serviço de cliente não disponível."); return; }
 
-            var cadastro = new CadastroClientela(service);
+            var cadastro = new CadastroClientela(clienteNegocio);
             cadastro.ShowDialog(this);
         }
 
@@ -32,25 +32,25 @@ namespace Vendinha.Desktop
 
         private void btnAbrirListagem_Click(object sender, EventArgs e)
         {
-            if (service == null) { MessageBox.Show("Serviço de cliente não disponível."); return; }
+            if (clienteNegocio == null) { MessageBox.Show("Serviço de cliente não disponível."); return; }
 
-            var listagem = new ListarClientela(service);
+            var listagem = new ListarClientela(clienteNegocio);
             listagem.ShowDialog(this);
         }
 
         private void btnCadastrarDivida_Click(object sender, EventArgs e)
         {
-            if (service == null || dividaService == null) { return; }
+            if (clienteNegocio == null || dividaNegocio == null) { return; }
 
-            var tela = new CadastroDivida(service, dividaService);
+            var tela = new CadastroDivida(clienteNegocio, dividaNegocio);
             tela.ShowDialog(this);
         }
 
         private void btnListarDividas_Click(object sender, EventArgs e)
         {
-            if (service == null || dividaService == null) { return; }
+            if (clienteNegocio == null || dividaNegocio == null) { return; }
 
-            var tela = new ListarDividas(service, dividaService);
+            var tela = new ListarDividas(clienteNegocio, dividaNegocio);
             tela.ShowDialog(this);
         }
     }

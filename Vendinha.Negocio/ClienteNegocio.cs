@@ -148,7 +148,7 @@ namespace Vendinha.Negocio
             var cliente = new Cliente(
                 (string)linha["nome_completo"],
                 (string)linha["cpf"],
-                                ((DateOnly)linha["data_nascimento"]).ToDateTime(TimeOnly.MinValue)
+                ((DateOnly)linha["data_nascimento"]).ToDateTime(TimeOnly.MinValue)
             );
 
             cliente.Id = (int)linha["id"];

@@ -13,7 +13,7 @@ namespace Vendinha.Desktop.Telinhas
 {
     public partial class EditarClientela : Form
     {
-        private readonly ClienteNegocio? service;
+        private readonly ClienteNegocio? clienteNegocio;
         private int clienteId;
 
         public EditarClientela()
@@ -21,9 +21,9 @@ namespace Vendinha.Desktop.Telinhas
             InitializeComponent();
         }
 
-        public EditarClientela(ClienteNegocio service, Cliente cliente) : this()
+        public EditarClientela(ClienteNegocio clienteNegocio, Cliente cliente) : this()
         {
-            this.service = service;
+            this.clienteNegocio = clienteNegocio;
             this.clienteId = cliente.Id;
 
             txtNome.Text = cliente.NomeCompleto;
@@ -34,7 +34,7 @@ namespace Vendinha.Desktop.Telinhas
 
         private void btnSalvar_Click(object sender, EventArgs e)
         {
-            if (service == null) { return; }
+            if (clienteNegocio == null) { return; }
 
             var cliente = new Cliente(txtNome.Text.Trim(), txtCPF.Text.Trim(), dtpNascimento.Value.Date);
             cliente.Id = clienteId;
@@ -42,7 +42,7 @@ namespace Vendinha.Desktop.Telinhas
 
             try
             {
-                if (service.Atualizar(cliente, out var erros))
+                if (clienteNegocio.Atualizar(cliente, out var erros))
                 {
                     MessageBox.Show("Cliente atualizado com sucesso!");
                     this.DialogResult = DialogResult.OK;
